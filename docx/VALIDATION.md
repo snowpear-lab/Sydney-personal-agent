@@ -4,7 +4,9 @@
 
 - 实现回归：本对话 8 文件 182 项通过，移动端类型检查通过；发布准备执行 `pnpm exec vitest run apps/mobile/lib/app-version.test.ts apps/mobile/lib/client-update.test.ts apps/mobile/lib/app-config.test.ts --maxWorkers=1`，追加 3 文件 56 项通过，去重总计 11 文件 238 项。8 份改动 TSX／JSON 的 Biome 无错误（既有 1 条 warning 与 1 条 info）；`git diff --check` 通过。
 - 发布前确认远端集成分支和 `main` 均为 `0c26d0f2a`、没有进行中的 OTA；`1.0.49` 工作流 Run `46158248383` 成功。按现有 `1.0.19` IPA 的实际 `Expo.plist` 请求清单，更新 ID `01a222b4-c9ab-756e-9569-1384e4cc102e`、runtime `sydney-ios-ip-1`、Hermes 启动包 `11,566,908` 字节及全部 62／62 资源 SHA-256 均匹配；为旧版基线，不代表 `1.0.50` 已发布。
-- `1.0.50` 提交推送、工作流和线上清单／三语说明／启动包／全部资源的验证结果待完成后补录；真实 iPhone 视觉、横竖屏输入与键盘仍待验。
+- `1.0.50` 源码提交 `d9df292e99b21f2df725ecb641c91eb201600dca` 已推送当前集成分支，远端 ref 与本地一致；[Run 46228473646](https://github.com/snowpear-lab/Sydney-personal-agent/actions/runs/46228473646)／Job `141238725920` 为 `completed / success`，发布日志确认来源提交一致，分支 `sideload`、runtime `sydney-ios-ip-1`、更新组 `da80c71a-3e3a-4c66-a066-84a9de115ea9`。
+- 使用现有 `1.0.19` IPA 的实际更新地址、请求头及嵌入更新身份重新请求线上清单，HTTP `200`；实际更新 ID `01a225bd-f49f-7ce0-ba44-3a76dbb1ce32`、创建时间 `2026-11-29T05:18:55.647Z`，版本 `1.0.50`、发布日期与简繁英说明逐项匹配源码。启动包 HTTP `200`，Hermes 头匹配，`11,569,016` 字节、SHA-256 `53aaa4495855bbced02a597bae153e24a9b95535141f7d072862c51c3fed84b4`；沿用清单授权头逐资源核对，62／62 项 SHA-256 全部匹配，未输出或保存授权头。
+- 本轮没有新主线 CI 或后台部署，未将前序失败的 CI 写为成功。真实 iPhone 视觉、横竖屏输入与键盘仍待验；未执行回退。
 
 ## 灵动岛发消息直达聊天输入框（PA-021，2026-11-29）
 

@@ -1,6 +1,6 @@
 # 对话窗口分工与交接
 
-2026-11-29（REL-01 本对话 1.0.50 提交推送与 OTA）：用户已授权将本对话两项手机改动和文档提交推送并发布。当前窗口独立执行，不调用子代理或新建对话；写集为七份改动 TSX、`apps/mobile/sydney-release.json`、`docs/frontend.md` 与六份 `docx/` 交付文档。分批去重 11 文件 238 项及移动端类型检查通过，发布前旧版 1.0.49 清单与 62／62 资源匹配。按当前集成分支推送后执行手机 OTA，不含新的后台部署、IPA 构建或 Windows 发布；最终提交与运行证据待补录。
+2026-11-29（REL-01 本对话 1.0.50 提交推送与 OTA）：当前窗口独立执行，不调用子代理或新建对话；写集为七份改动 TSX、`apps/mobile/sydney-release.json`、`docs/frontend.md` 与六份 `docx/` 交付文档。源码与文档提交 `d9df292e99b21f2df725ecb641c91eb201600dca` 已推送当前集成分支；分批去重 11 文件 238 项及移动端类型检查通过。OTA Run `46228473646`／Job `141238725920` 成功，更新组 `da80c71a-3e3a-4c66-a066-84a9de115ea9`、iOS 更新 ID `01a225bd-f49f-7ce0-ba44-3a76dbb1ce32`；线上 1.0.50 清单、简繁英说明、Hermes 启动包与 62／62 资源摘要全部匹配。补录发布证据后再次提交推送；本轮未合入主线、部署后台、构建 IPA 或发布 Windows，真实 iPhone 验收待办。
 
 2026-11-29（PA-021 灵动岛发消息直达输入框，本对话）：当前窗口独立完成，不调用子代理或创建其他窗口。写集为 `apps/mobile/app/companion-capture.tsx`、`apps/mobile/components/thread-composer.tsx`、`apps/mobile/components/thread/thread-screen.tsx`、`apps/mobile/lib/{companion-capture-screen,thread-composer}.test.tsx`、`docs/frontend.md` 及六份 `docx/` 交付文档。保留同对话的云电脑缩放改动及此前发布记录；本项无 Swift 变更，不重打 IPA。离线回归、类型检查和真机待验边界见 `VALIDATION.md`；未提交、推送或发布。
 

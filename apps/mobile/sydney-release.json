@@ -1,21 +1,18 @@
 {
-  "version": "1.0.49",
-  "releasedOn": "2026-11-28",
+  "version": "1.0.50",
+  "releasedOn": "2026-11-29",
   "notes": {
     "zh-CN": [
-      "小伙伴操作云电脑时，聊天内自动显示实时画面卡片，可随时打开查看或接管。",
-      "中途接管会先停止当前电脑任务再交由你操作；交还后需重新发指令。小伙伴主动求助的任务仍可在交还后继续。",
-      "修复普通成员已获云电脑权限仍无法连接的问题，需管理员为该账号显式开启云电脑权限。"
+      "云电脑预览和操控窗口改为整体缩放，画面与操控区域随窗口一起调整。",
+      "灵动岛「发消息」直接打开对应伙伴的聊天输入框并弹出键盘，保留未发送的草稿。"
     ],
     "zh-TW": [
-      "小夥伴操作雲電腦時，聊天內自動顯示即時畫面卡片，可隨時開啟查看或接管。",
-      "中途接管會先停止目前的電腦任務再交由你操作；交還後需重新發指令。小夥伴主動求助的任務仍可在交還後繼續。",
-      "修復一般成員已獲雲電腦權限仍無法連線的問題，需管理員為該帳號明確開啟雲電腦權限。"
+      "雲電腦預覽與操控視窗改為整體縮放，畫面與操控區域隨視窗一同調整。",
+      "靈動島「發訊息」直接開啟對應夥伴的聊天輸入框並顯示鍵盤，保留未傳送的草稿。"
     ],
     "en": [
-      "Show a live screen card in chat when your bot uses Cloud Computer, with controls to open the screen or take over at any time.",
-      "Taking over during work stops the current computer task before giving you control. Send a new instruction after handing it back. Tasks where the bot asks for help can still resume after handback.",
-      "Fix Cloud Computer connections for ordinary members with access explicitly enabled by an administrator."
+      "Resize the entire Cloud Computer preview and control frame, keeping the screen and input area aligned.",
+      "Open the matching chat input directly from Dynamic Island's Message button, show the keyboard, and keep unsent drafts."
     ]
   }
 }

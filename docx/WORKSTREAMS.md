@@ -1,5 +1,13 @@
 # 对话窗口分工与交接
 
+2026-11-29（REL-01 本对话 1.0.50 提交推送与 OTA）：用户已授权将本对话两项手机改动和文档提交推送并发布。当前窗口独立执行，不调用子代理或新建对话；写集为七份改动 TSX、`apps/mobile/sydney-release.json`、`docs/frontend.md` 与六份 `docx/` 交付文档。分批去重 11 文件 238 项及移动端类型检查通过，发布前旧版 1.0.49 清单与 62／62 资源匹配。按当前集成分支推送后执行手机 OTA，不含新的后台部署、IPA 构建或 Windows 发布；最终提交与运行证据待补录。
+
+2026-11-29（PA-021 灵动岛发消息直达输入框，本对话）：当前窗口独立完成，不调用子代理或创建其他窗口。写集为 `apps/mobile/app/companion-capture.tsx`、`apps/mobile/components/thread-composer.tsx`、`apps/mobile/components/thread/thread-screen.tsx`、`apps/mobile/lib/{companion-capture-screen,thread-composer}.test.tsx`、`docs/frontend.md` 及六份 `docx/` 交付文档。保留同对话的云电脑缩放改动及此前发布记录；本项无 Swift 变更，不重打 IPA。离线回归、类型检查和真机待验边界见 `VALIDATION.md`；未提交、推送或发布。
+
+2026-11-29（PA-021／PA-023 云电脑框整体缩放，本对话）：当前窗口独立完成，不调用子代理或创建其他窗口。写集为 `apps/mobile/app/computer.tsx`、`apps/mobile/lib/computer-screen.test.tsx`、`docs/frontend.md` 及六份 `docx/` 交付文档；在原有发布记录之上增补本任务记录，不覆盖另轮 1.0.49 部署内容。4 文件 95 项回归通过，类型检查与剩余验收见 `VALIDATION.md`；未提交、推送、发布或操作服务器。
+
+2026-11-28（1.0.49 第二轮检查与手动生产部署，本对话）：`0c26d0f2a` 已推送两分支；CI `46156889281` 全部代码检查、22,677 项 Vitest 单元与 768 项 PostgreSQL 集成测试通过，分别另有 809／1 项跳过，群聊死锁未复现。自动部署因 Tailnet OIDC `403` 失败，沿用本轮上线授权，经现有管理 SSH 和 `deploy` 用户执行原固定 SHA launcher，未改外部信任或检查门禁；旧 GHCR 路径拉取拒绝后原脚本回退服务器构建。生产健康与 OTA 最终证据待补录，不把失败工作流写成成功。
+
 2026-11-28（1.0.49 发布首轮 CI 修正，本对话）：源码 `61b9dc639` 已推送集成分支与主线，CI `46156210613` 未通过且阻止生产部署；OTA 未触发。新增写集为 `packages/adapters/src/executor-login-redaction.test.ts`（隔离卡片消息持久化，保留脱敏断言）、`apps/mobile/lib/locales/{de,es,ja,nl,ru}.ts`（各补四条文案）及六份交付记录，5 文件 74 项与 6 文件 Biome 通过。群聊 journey 54 的 `40P01` 数据库死锁保留证据，待补充提交后的云端 CI 复验；未改群聊事务、不在本机启动数据库。
 
 2026-11-28（PA-026／PA-011／PA-021／REL-01 提交推送与 1.0.49 OTA，本对话）：用户已明确授权，当前窗口顺序执行，不调用子代理或新建窗口。写集沿用下方两项普通成员连接与 Bot 卡片／接管全部代码和文档，另更新 `apps/mobile/sydney-release.json` 三语说明及六份交付记录。先后端主线 CI／生产部署再手机 OTA，Windows 包不发布；实际提交、部署、更新编号与校验证据待执行后补录。

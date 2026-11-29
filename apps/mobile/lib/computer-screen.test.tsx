@@ -64,6 +64,8 @@ vi.mock("react-native", () => {
       width?: number | string;
       aspectRatio?: number;
       paddingTop?: number;
+      borderRadius?: number;
+      transform?: Array<{ scale?: number; translateX?: number; translateY?: number }>;
     };
     onLayout?: typeof screenStage.onLayout;
     keyboardShouldPersistTaps?: string;
@@ -79,6 +81,8 @@ vi.mock("react-native", () => {
         "data-height": props.style?.height,
         "data-width": props.style?.width,
         "data-aspect-ratio": props.style?.aspectRatio,
+        "data-border-radius": props.style?.borderRadius,
+        "data-transform": JSON.stringify(props.style?.transform),
         "data-padding-top": props.style?.paddingTop,
         "data-persist-taps": props.keyboardShouldPersistTaps,
       },
@@ -1645,6 +1649,42 @@ describe("computer screen", () => {
     expect(frame()?.dataset.width).toBe(String(240 * (16 / 9)));
     expect(frame()?.dataset.aspectRatio).toBe(String(16 / 9));
     expect(screens.mounts).toBe(2);
+  });
+
+  it("resizes the desktop frame with its input layers and keeps zoom controls outside it", async () => {
+    respond({ ...botWorking, controlHolder: "user", controlBotId: "bot-1", busyBotName: null });
+    const view = await render();
+    const frame = () => view.querySelector("iframe")?.closest<HTMLElement>("[data-border-radius]");
+    const click = (container: ParentNode, label: string) => {
+      const button = container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`);
+      expect(button).not.toBeNull();
+      act(() => button!.click());
+    };
+
+    expect(frame()?.dataset.width).toBe("361");
+    click(view, "Zoom in");
+    expect(frame()?.dataset.width).toBe("451.25");
+    expect(frame()?.dataset.aspectRatio).toBe(String(1280 / 800));
+    expect(frame()?.dataset.transform).not.toContain("scale");
+    expect(frame()?.contains(view.querySelector('[aria-label="Zoom in"]'))).toBe(false);
+    click(view, "Zoom out");
+    expect(frame()?.dataset.width).toBe("361");
+
+    await act(async () => preview(view).click());
+    await settle();
+    const fullWindow = view.querySelector("section")!;
+    act(() => screenStage.onLayout?.({ nativeEvent: { layout: { width: 369, height: 660 } } }));
+    const mounts = screens.mounts;
+    click(fullWindow, "Zoom in");
+    expect(frame()?.dataset.width).toBe("461.25");
+    expect(frame()?.dataset.transform).not.toContain("scale");
+    expect(frame()?.contains(fullWindow.querySelector('[aria-label="Zoom in"]'))).toBe(false);
+    act(() => screenStage.onLayout?.({ nativeEvent: { layout: { width: 740, height: 240 } } }));
+    expect(frame()?.dataset.width).toBe("480");
+    expect(frame()?.dataset.aspectRatio).toBe(String(1280 / 800));
+    click(fullWindow, "Reset zoom, currently 125%");
+    expect(frame()?.dataset.width).toBe("384");
+    expect(screens.mounts).toBe(mounts);
   });
 
   it("keeps the keys under the desktop when flat or only viewing", async () => {

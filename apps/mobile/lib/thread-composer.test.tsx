@@ -395,6 +395,7 @@ describe("thread composer isolation", () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -405,6 +406,44 @@ describe("thread composer isolation", () => {
   function field() {
     return container.querySelector("input")!;
   }
+
+  it("focuses an explicitly requested composer after navigation without changing its draft", () => {
+    vi.useFakeTimers();
+    type("尚未发送的草稿");
+    const handled = vi.fn();
+    const focus = vi.spyOn(field(), "focus");
+    render({ focusRequested: true, onFocusRequestHandled: handled });
+    expect(focus).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(350));
+    expect(focus).toHaveBeenCalledOnce();
+    expect(handled).toHaveBeenCalledOnce();
+    expect(composer.current?.snapshot().promptText).toBe("尚未发送的草稿");
+    expect(props.send).not.toHaveBeenCalled();
+    render({ focusRequested: false, onFocusRequestHandled: handled });
+    act(() => vi.advanceTimersByTime(500));
+    expect(focus).toHaveBeenCalledOnce();
+  });
+
+  it("only focuses a requested editable input and cancels pending focus when the page leaves", () => {
+    vi.useFakeTimers();
+    const handled = vi.fn();
+    const focus = vi.spyOn(field(), "focus");
+    act(() => vi.advanceTimersByTime(350));
+    expect(focus).not.toHaveBeenCalled();
+    render({ focusRequested: true, disabled: true, onFocusRequestHandled: handled });
+    act(() => vi.advanceTimersByTime(350));
+    expect(focus).not.toHaveBeenCalled();
+    render({ focusRequested: true, onFocusRequestHandled: handled });
+    render({ focusRequested: false, onFocusRequestHandled: handled });
+    act(() => vi.advanceTimersByTime(350));
+    expect(focus).not.toHaveBeenCalled();
+    expect(handled).not.toHaveBeenCalled();
+    render({ focusRequested: true, onFocusRequestHandled: handled });
+    act(() => root.unmount());
+    act(() => vi.advanceTimersByTime(350));
+    expect(focus).not.toHaveBeenCalled();
+    expect(handled).not.toHaveBeenCalled();
+  });
 
   it("reuses the composer for project text without attachment, call, mention or slash actions", () => {
     render({ textOnly: true });

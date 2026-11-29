@@ -897,32 +897,36 @@ function ComputerScreen() {
       <View
         style={{
           aspectRatio: screenAspectRatio,
-          borderRadius: 22,
+          alignItems: "center",
+          justifyContent: "center",
           overflow: "hidden",
-          backgroundColor: cardBg,
-          borderWidth: 0.5,
-          borderColor: cardBorder,
-          ...cardShadow,
         }}
       >
-        {computerOpen ? (
-          <View
-            style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingBottom: 52 }}
-          >
-            <Text style={{ color: mutedFg }}>{t("Open in full window")}</Text>
-          </View>
-        ) : foreground && computer?.state === "running" && embeddedScreenUrl && !screenError ? (
-          <>
+        <View
+          style={{
+            width: previewZoomViewport.width * previewZoom.scale,
+            aspectRatio: screenAspectRatio,
+            flexShrink: 0,
+            borderRadius: 22,
+            overflow: "hidden",
+            backgroundColor: cardBg,
+            borderWidth: 0.5,
+            borderColor: cardBorder,
+            ...cardShadow,
+            transform: [
+              { translateX: previewZoom.translateX },
+              { translateY: previewZoom.translateY },
+            ],
+          }}
+        >
+          {computerOpen ? (
             <View
-              style={{
-                flex: 1,
-                transform: [
-                  { translateX: previewZoom.translateX },
-                  { translateY: previewZoom.translateY },
-                  { scale: previewZoom.scale },
-                ],
-              }}
+              style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingBottom: 52 }}
             >
+              <Text style={{ color: mutedFg }}>{t("Open in full window")}</Text>
+            </View>
+          ) : foreground && computer?.state === "running" && embeddedScreenUrl && !screenError ? (
+            <View style={{ flex: 1 }}>
               <ScreenWebView
                 key={screenReload}
                 url={embeddedScreenUrl}
@@ -947,6 +951,28 @@ function ComputerScreen() {
                 }}
               />
             </View>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 12,
+                padding: 16,
+                paddingBottom: 56,
+              }}
+            >
+              {bootPending ? <ActivityIndicator size="large" color={mutedFg} /> : null}
+              <Text style={{ color: mutedFg, textAlign: "center" }}>{placeholder}</Text>
+            </View>
+          )}
+        </View>
+        {!computerOpen &&
+        foreground &&
+        computer?.state === "running" &&
+        embeddedScreenUrl &&
+        !screenError ? (
+          <>
             <ComputerZoomGestureOverlay
               zoom={previewZoom}
               viewport={previewZoomViewport}
@@ -966,21 +992,7 @@ function ComputerScreen() {
               />
             </View>
           </>
-        ) : (
-          <View
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 12,
-              padding: 16,
-              paddingBottom: 56,
-            }}
-          >
-            {bootPending ? <ActivityIndicator size="large" color={mutedFg} /> : null}
-            <Text style={{ color: mutedFg, textAlign: "center" }}>{placeholder}</Text>
-          </View>
-        )}
+        ) : null}
         <MotionPressable
           preset="control"
           accessibilityRole="button"
@@ -1197,29 +1209,27 @@ function ComputerScreen() {
             >
               <View
                 onLayout={(event) => setScreenStage(event.nativeEvent.layout)}
-                style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+                style={{
+                  flex: 1,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  overflow: "hidden",
+                }}
               >
                 <View
                   style={{
-                    width: screenStageWidth,
+                    width: fullZoomViewport.width * zoom.scale,
                     aspectRatio: screenAspectRatio,
+                    flexShrink: 0,
                     backgroundColor: cardBg,
                     borderRadius: 16,
                     borderWidth: 0.5,
                     borderColor: cardBorder,
                     overflow: "hidden",
+                    transform: [{ translateX: zoom.translateX }, { translateY: zoom.translateY }],
                   }}
                 >
-                  <View
-                    style={{
-                      flex: 1,
-                      transform: [
-                        { translateX: zoom.translateX },
-                        { translateY: zoom.translateY },
-                        { scale: zoom.scale },
-                      ],
-                    }}
-                  >
+                  <View style={{ flex: 1 }}>
                     {foreground && loadedScreenUrl ? (
                       <ScreenWebView
                         key={`${screenReload}:${loadedScreenUrl}:${Boolean(nativeQueue)}`}
@@ -1318,7 +1328,6 @@ function ComputerScreen() {
                         key={`${screenReload}:${loadedScreenUrl}`}
                         geometry={nativeComputer ? nativeGeometry : null}
                         screen={nativeGeometry ?? screenDimensions}
-                        zoomScale={zoom.scale}
                         onInput={(input) => inputQueue.enqueue(input)}
                       />
                     ) : null}
@@ -1335,13 +1344,6 @@ function ComputerScreen() {
                       />
                     ) : null}
                   </View>
-                  {screenVisible && (!hasControl || (panMode && zoom.scale > 1)) ? (
-                    <ComputerZoomGestureOverlay
-                      zoom={zoom}
-                      viewport={fullZoomViewport}
-                      onChange={updateZoom}
-                    />
-                  ) : null}
                   {pointerMode === "mouse" && mouseInputError ? (
                     <Text
                       accessibilityRole="alert"
@@ -1397,6 +1399,13 @@ function ComputerScreen() {
                     </View>
                   ) : null}
                 </View>
+                {screenVisible && (!hasControl || (panMode && zoom.scale > 1)) ? (
+                  <ComputerZoomGestureOverlay
+                    zoom={zoom}
+                    viewport={fullZoomViewport}
+                    onChange={updateZoom}
+                  />
+                ) : null}
               </View>
             </SafeAreaView>
             {tabletop ? (

@@ -33,6 +33,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("expo-router", () => ({
+  Redirect: ({ href }: { href: unknown }) => {
+    mocks.replace(href);
+    return null;
+  },
   Stack: { Screen: () => null },
   useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
   useLocalSearchParams: () => mocks.params,
@@ -280,5 +284,86 @@ describe("CompanionCaptureScreen (CMP-05 / CMP-06)", () => {
     await act(async () => root.render(createElement(CompanionCaptureScreen)));
     expect(container.textContent).toContain("陪伴已结束或链接已失效");
     expect(mocks.readClipboardScreenshot).not.toHaveBeenCalled();
+  });
+
+  it("redirects the installed widget's message link to its bot composer without loading a screenshot", async () => {
+    mocks.params = {
+      botId: "bot-2",
+      spaceId: "space-2",
+      mode: "message",
+      source: "clipboard",
+      companionLink: "1",
+      companionToken: "fresh-token",
+    };
+    mocks.activeNative = {
+      id: "act-2",
+      botId: "bot-2",
+      spaceId: "space-2",
+      linkToken: "fresh-token",
+    };
+    await act(async () => root.render(createElement(CompanionCaptureScreen)));
+    expect(mocks.replace).toHaveBeenCalledWith({
+      pathname: "/thread",
+      params: {
+        botId: "bot-2",
+        spaceId: "space-2",
+        companionLink: "1",
+        companionToken: "fresh-token",
+        focusComposer: "1",
+      },
+    });
+    expect(container.querySelector('[data-testid="capture-message-input"]')).toBeNull();
+    expect(mocks.readClipboardScreenshot).not.toHaveBeenCalled();
+    expect(mocks.sendCompanionCapture).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("does not redirect an expired widget message link", async () => {
+    mocks.params = {
+      botId: "bot-1",
+      spaceId: "space-1",
+      mode: "message",
+      companionLink: "1",
+      companionToken: "expired-token",
+    };
+    mocks.activeNative = {
+      id: "act-1",
+      botId: "bot-1",
+      spaceId: "space-1",
+      linkToken: "fresh-token",
+    };
+    await act(async () => root.render(createElement(CompanionCaptureScreen)));
+    expect(container.textContent).toContain("陪伴已结束或链接已失效");
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.readClipboardScreenshot).not.toHaveBeenCalled();
+  });
+
+  it("uses the current companion for an in-app message entry", async () => {
+    mocks.params = { mode: "message" };
+    await act(async () => root.render(createElement(CompanionCaptureScreen)));
+    expect(mocks.replace).toHaveBeenCalledWith({
+      pathname: "/thread",
+      params: expect.objectContaining({ botId: "bot-1", spaceId: "space-1", focusComposer: "1" }),
+    });
+  });
+
+  it("preserves a widget link without a space instead of binding it to the currently selected space", async () => {
+    mocks.params = {
+      botId: "bot-1",
+      mode: "message",
+      companionLink: "1",
+      companionToken: "fresh-token",
+    };
+    mocks.activeNative = {
+      id: "act-1",
+      botId: "bot-1",
+      spaceId: null,
+      linkToken: "fresh-token",
+    };
+    await act(async () => root.render(createElement(CompanionCaptureScreen)));
+    expect(mocks.replace).toHaveBeenCalledWith({
+      pathname: "/thread",
+      params: expect.objectContaining({ botId: "bot-1", spaceId: undefined, focusComposer: "1" }),
+    });
   });
 });

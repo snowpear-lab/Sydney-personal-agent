@@ -1,6 +1,6 @@
 import { botColors } from "@rakazo/ui-tokens";
 import * as Clipboard from "expo-clipboard";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -129,6 +129,7 @@ export default function CompanionCaptureScreen() {
   }, []);
 
   useEffect(() => {
+    if (paramMode === "message") return;
     let mounted = true;
     void rpc("spaces/list")
       .then((result) => {
@@ -140,10 +141,10 @@ export default function CompanionCaptureScreen() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [paramMode]);
 
   useEffect(() => {
-    if (!companionAllowed || paramSource !== "clipboard") return;
+    if (!companionAllowed || paramMode === "message" || paramSource !== "clipboard") return;
     let mounted = true;
     setLoadingImage(true);
     void readClipboardScreenshot()
@@ -156,7 +157,7 @@ export default function CompanionCaptureScreen() {
     return () => {
       mounted = false;
     };
-  }, [companionAllowed, paramSource]);
+  }, [companionAllowed, paramMode, paramSource]);
 
   useEffect(() => {
     return () => {
@@ -234,6 +235,34 @@ export default function CompanionCaptureScreen() {
           </Text>
         </MotionPressable>
       </SafeAreaView>
+    );
+  }
+
+  if (paramMode === "message") {
+    const botId = paramBotId ?? session.active?.botId ?? session.preferences.preferredBotId;
+    let spaceId = singleParam(params.spaceId);
+    if (!spaceId && params.companionLink === undefined) {
+      spaceId =
+        (session.active?.botId === botId ? session.active?.spaceId : selectedSpaceId()) ??
+        undefined;
+    }
+    return (
+      <Redirect
+        href={
+          botId
+            ? {
+                pathname: "/thread",
+                params: {
+                  botId,
+                  spaceId,
+                  companionLink: singleParam(params.companionLink),
+                  companionToken: singleParam(params.companionToken),
+                  focusComposer: "1",
+                },
+              }
+            : "/"
+        }
+      />
     );
   }
 
@@ -331,11 +360,7 @@ export default function CompanionCaptureScreen() {
   return (
     <SafeAreaView edges={["bottom"]} style={{ flex: 1, backgroundColor: screenBackground }}>
       <Stack.Screen
-        options={glassHeaderOptions(
-          paramMode === "message"
-            ? copy("快捷发消息", "快捷發訊息", "Quick Message")
-            : copy("截屏分享与提问", "截圖分享與提問", "Screenshot & Ask"),
-        )}
+        options={glassHeaderOptions(copy("截屏分享与提问", "截圖分享與提問", "Screenshot & Ask"))}
       />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -634,7 +659,6 @@ export default function CompanionCaptureScreen() {
             <TextInput
               testID="capture-message-input"
               multiline
-              autoFocus={paramMode === "message"}
               value={text}
               onChangeText={setText}
               placeholder={

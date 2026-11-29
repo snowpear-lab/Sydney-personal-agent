@@ -83,6 +83,8 @@ type ThreadComposerProps = {
   working: boolean;
   sending: boolean;
   disabled?: boolean;
+  focusRequested?: boolean;
+  onFocusRequestHandled?: () => void;
   textOnly?: boolean;
   actionLabel?: string;
   attachActions: MenuAction[];
@@ -111,6 +113,8 @@ export function ThreadComposer({
   working,
   sending,
   disabled = false,
+  focusRequested = false,
+  onFocusRequestHandled,
   textOnly = false,
   actionLabel,
   attachActions,
@@ -141,6 +145,15 @@ export function ThreadComposer({
   const colorScheme = useResolvedAppearance();
   const { t } = useI18n();
   const inputRef = useRef<TextInput>(null);
+  useEffect(() => {
+    if (!focusRequested || disabled) return;
+    const timer = setTimeout(() => {
+      if (!inputRef.current) return;
+      inputRef.current.focus();
+      onFocusRequestHandled?.();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [focusRequested, disabled, onFocusRequestHandled]);
   const [saved] = useState(() => readComposerDraft(draftScope));
   const [draft, setDraft] = useState(saved.text);
   const draftRef = useRef(saved.text);

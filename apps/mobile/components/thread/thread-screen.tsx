@@ -144,6 +144,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     threadId,
     companionVoice,
     companionToken,
+    focusComposer,
     readOnly: readOnlyParam,
   } = useLocalSearchParams<{
     botId?: string;
@@ -153,9 +154,13 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     threadId?: string;
     companionVoice?: string;
     companionToken?: string;
+    focusComposer?: string;
     readOnly?: string;
   }>();
   const readOnly = readOnlyParam === "1";
+  const handleComposerFocus = useCallback(() => {
+    router.setParams({ focusComposer: undefined });
+  }, [router]);
   const requestedThreadId = typeof threadId === "string" && threadId ? threadId : undefined;
   const inGroup = Boolean(groupId);
   const call = useCallSession();
@@ -951,6 +956,8 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
               <ThreadComposer
                 key={threadKey}
                 ref={composer.composerRef}
+                focusRequested={focusComposer === "1" && focused && foreground}
+                onFocusRequestHandled={handleComposerFocus}
                 draftScope={draftScope}
                 agentSkills={agentSkills}
                 composerMentionTargets={composerMentionTargets}

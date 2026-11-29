@@ -1,6 +1,29 @@
 # 验证记录
 
+## 1.0.50 OTA 交付验证（PA-021／PA-023／REL-01，2026-11-29）
+
+- 实现回归：本对话 8 文件 182 项通过，移动端类型检查通过；发布准备执行 `pnpm exec vitest run apps/mobile/lib/app-version.test.ts apps/mobile/lib/client-update.test.ts apps/mobile/lib/app-config.test.ts --maxWorkers=1`，追加 3 文件 56 项通过，去重总计 11 文件 238 项。8 份改动 TSX／JSON 的 Biome 无错误（既有 1 条 warning 与 1 条 info）；`git diff --check` 通过。
+- 发布前确认远端集成分支和 `main` 均为 `0c26d0f2a`、没有进行中的 OTA；`1.0.49` 工作流 Run `46158248383` 成功。按现有 `1.0.19` IPA 的实际 `Expo.plist` 请求清单，更新 ID `01a222b4-c9ab-756e-9569-1384e4cc102e`、runtime `sydney-ios-ip-1`、Hermes 启动包 `11,566,908` 字节及全部 62／62 资源 SHA-256 均匹配；为旧版基线，不代表 `1.0.50` 已发布。
+- `1.0.50` 提交推送、工作流和线上清单／三语说明／启动包／全部资源的验证结果待完成后补录；真实 iPhone 视觉、横竖屏输入与键盘仍待验。
+
+## 灵动岛发消息直达聊天输入框（PA-021，2026-11-29）
+
+- 定向命令：`pnpm exec vitest run apps/mobile/lib/companion-capture-screen.test.tsx apps/mobile/lib/thread-composer.test.tsx apps/mobile/lib/thread-route.test.tsx apps/mobile/lib/companion-voice-guard.test.ts --maxWorkers=1`。首轮 4 文件 86 项通过；补充空 Space 链接回归后终轮 4 文件 87 项全部通过。
+- 新增验证覆盖有效旧 Widget 链接直达对应 Bot／Space，保留令牌、不显示截图页、不读剪贴板、不自动发送；过期链接拒绝跳转；应用内文字入口使用当前陪伴；空 Space 语义保持。输入框覆盖显式请求后的延迟聚焦、草稿保留、请求消费、默认不聚焦、禁用与撤销／卸载取消；原有聊天输入／发送、Space 切换和令牌校验回归同时执行。
+- `fnm exec --using 24.15.0 -- pnpm.cmd --filter @rakazo/mobile check` 退出 0。5 份改动 TSX 的 Biome 检查无错误或警告；`git diff --check` 通过；3 份界面源码 Impeccable 静态布局扫描返回 `[]`。
+- 未执行 iPhone 真机从灵动岛冷／热启动、重复点击、导航动画期间的键盘展示与草稿发送；未发布 OTA。静态扫描与 jsdom 聚焦回归不替代原生键盘验收。
+
+## 云电脑窗口整体缩放（PA-021／PA-023，2026-11-29）
+
+- 定向离线回归：`pnpm exec vitest run apps/mobile/lib/computer-screen.test.tsx apps/mobile/lib/computer-zoom.test.tsx apps/mobile/lib/computer-virtual-mouse.test.tsx apps/mobile/lib/native-computer-control.test.ts --maxWorkers=1`，4 文件 95 项全部通过。新增页面回归断言圆角框的实际宽度随缩放改变、保持比例、缩放按钮在框外、横竖布局变化后重置到基准宽度，且不重新挂载 WebView；保留既有缩放手势、虚拟鼠标与原生输入坐标回归。
+- `pnpm --filter @rakazo/mobile check` 首次因默认 Node `22.22.0` 不符合仓库引擎要求而拒绝执行；改用本机已有 Node `24.15.0` 执行 `fnm exec --using 24.15.0 -- pnpm.cmd --filter @rakazo/mobile check`，退出 0，类型检查通过；未安装或修改运行环境配置。
+- 两份修改的 TSX 经 Biome 格式与静态检查，无错误，保留既有 1 条 warning（可选链）及 1 条 info（字符串模板）；`git diff --check` 通过。Impeccable 布局机械检测返回 `[]`，仅表示静态扫描无发现，不代表真机视觉通过。
+- 未执行真实手机横竖屏、缩放后触控／虚拟鼠标输入、客户端发布或 OTA；未启动 Docker、数据库或桌面服务。
+
 ## 1.0.49 发布前核对（2026-11-28）
+
+- 修正提交 `0c26d0f2a` 的第二轮 CI `46156889281`：三组 Vitest 单元测试分别 `8,442 / 7,126 / 7,109` 项通过（合计 `22,677` 通过、`809` 跳过）；PostgreSQL 两组 `406 / 362` 项通过（合计 `768` 通过、`1` 跳过），此前 journey 54 死锁未复现。类型检查与全部镜像发布通过，`Checks`／`Postgres journeys` 门禁成功。
+- 自动部署 Job `141016588211` 在 `Join the tailnet` 的 OIDC 换票 HTTP `403` 失败，工作流整体失败，不将其记为自动上线成功。现有管理 SSH 可用，已复核生产 checkout 无 tracked 修改并以 `deploy` 用户通过原 launcher 固定同一 SHA 部署；旧 GHCR 拉取拒绝后由既有部署脚本构建，实际服务／HTTPS 与 OTA 核验待完成。
 
 - 首轮源码 `61b9dc639` 的 CI `46156210613` 为 `completed / failure`，未部署生产且未发布 OTA。`Unit tests (3/3)`：`executor-login-redaction.test.ts` 4 项失败（新增 Live 卡片走真实持久化，而此套件只模拟工具和脱敏）；`Unit tests (2/3)`：`i18n.test.ts` 检出新文案在另外五种语言缺失；`Postgres journeys (1/2)`：journey 54 在 `group-handoff.ts:64` 报 `40P01 / deadlock detected`。类型检查与全部服务器镜像构建／发布通过，但不能代替整轮 CI 成功。
 - 补齐测试夹具及五种语言后，`pnpm exec vitest run packages/adapters/src/executor-login-redaction.test.ts packages/adapters/src/run-computer-card.test.ts packages/adapters/src/executor-lazy-computer.test.ts apps/mobile/lib/i18n.test.ts apps/mobile/lib/computer-card.test.tsx --maxWorkers=1` 为 **5 文件 74 项通过**；6 个修正文件 Biome 与 `git diff --check` 通过。数据库死锁待下一轮云端集成测试复验，本机未启动数据库。

@@ -1,10 +1,13 @@
 # 验证记录
 
-## 1.0.51 OTA 发布准备（PA-004／PA-021／REL-01，2026-11-29）
+## 1.0.51 OTA 交付验证（PA-004／PA-021／REL-01，2026-11-29）
 
 - 已核对本地和远端集成分支 `80656715f` 一致，`main` 仍为 `0c26d0f2a`；上一轮 OTA Run `46228473646` 为成功，无进行中的发布。当前原有回归为 8 文件去重 357 项，两端类型检查通过。
-- 发布版本为 `1.0.51`，沿用 `sideload`／`sydney-ios-ip-1`。追加 `app-version.test.ts`、`client-update.test.ts`、`app-config.test.ts` 共 3 文件 56 项通过，结合原有回归共 11 文件去重 413 项；26 份 TS／TSX／JSON 的 Biome 无错误（既有 warning／info 各一），`git diff --check` 通过。源码提交、OTA 工作流与发布后资源核验待执行；未把准备状态记为发布成功。
+- 发布版本为 `1.0.51`，沿用 `sideload`／`sydney-ios-ip-1`。追加 `app-version.test.ts`、`client-update.test.ts`、`app-config.test.ts` 共 3 文件 56 项通过，结合原有回归共 11 文件去重 413 项；26 份 TS／TSX／JSON 的 Biome 无错误（既有 warning／info 各一），`git diff --check` 通过。源码提交、OTA 工作流与发布后资源核验结果见下列记录。
 - 发布前尝试复验旧 `1.0.50` 线上资源时，启动包 CDN 请求超时（curl `28`），未完成本次旧版资源复验；旧版成功工作流与前序已完成的验证记录保留。后续以新 `1.0.51` 的线上核验结果作为本次交付依据。
+- 源码与配套文档提交 `7f31fa17ecc161adb202c2b0e01abf8bf8fc994f` 已推送当前集成分支，远端核对一致后触发 OTA。[Run 46231419644](https://github.com/snowpear-lab/Sydney-personal-agent/actions/runs/46231419644)／Job `141247860744` 为 `completed / success`；发布日志来源提交一致，通道／分支 `sideload`，runtime `sydney-ios-ip-1`，更新组 `0c44ffee-33cc-4816-9f53-30cf00b0b8a2`。
+- 发布后使用现有 `1.0.19` IPA 的更新地址、请求头及嵌入更新身份请求线上清单，HTTP `200`；实际 iOS 更新 ID `01a225e3-f383-72c1-9f5f-763660a4b313`、创建时间 `2026-11-29T06:00:25.731Z`，版本 `1.0.51`、发布日期和简繁英说明逐项匹配源码。启动包 HTTP `200`、Hermes 头匹配、`11,564,968` 字节、SHA-256 `bb48698d39c6aaa4c5d645752624b5e397c93a9a32ab0851054fa85e29d9e873`；全部 62／62 项资源摘要匹配，未输出或保存清单授权头。
+- 没有执行新主线 CI、后台部署、Windows 构建或真机交互验证；原实现阶段的未发布说明保留为历史记录，当前线上状态以本节为准。
 
 ## 单台云电脑入口统一（PA-004／PA-021，2026-11-29）
 

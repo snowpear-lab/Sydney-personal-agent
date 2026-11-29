@@ -1,5 +1,9 @@
 # 对话窗口分工与交接
 
+2026-11-29（PA-004／PA-021／REL-01 本对话 1.0.51 提交推送与 OTA）：当前窗口独立执行发布，不调用子代理或新建窗口。写集包括前述单台云电脑界面统一、对应回归与文档，追加 `apps/mobile/sydney-release.json` 简繁英版本说明和六份交付记录。用户现已授权提交推送与手机 OTA；当前正在准备，实际结果见总计划和验证记录，不发布 Windows 安装包或部署后台。
+
+2026-11-29（PA-004／PA-021 单台云电脑入口统一，本对话）：当前窗口顺序实现，不调用子代理或创建其他窗口。写集为手机云电脑／Bot 设置、模式选择组件删除、UI mode 控制器、电脑文案与七种翻译、Windows 共用 Bot 编辑／导入／电脑视图／更新提示及中英文目录、对应定向回归和本轮需求／界面／六份交付文档。保留现有绑定和后端接口，不迁移电脑；本轮未授权提交推送或发布，验证结果见 `VALIDATION.md`，设备视觉待验。
+
 2026-11-29（REL-01 本对话 1.0.50 提交推送与 OTA）：当前窗口独立执行，不调用子代理或新建对话；写集为七份改动 TSX、`apps/mobile/sydney-release.json`、`docs/frontend.md` 与六份 `docx/` 交付文档。源码与文档提交 `d9df292e99b21f2df725ecb641c91eb201600dca` 已推送当前集成分支；分批去重 11 文件 238 项及移动端类型检查通过。OTA Run `46228473646`／Job `141238725920` 成功，更新组 `da80c71a-3e3a-4c66-a066-84a9de115ea9`、iOS 更新 ID `01a225bd-f49f-7ce0-ba44-3a76dbb1ce32`；线上 1.0.50 清单、简繁英说明、Hermes 启动包与 62／62 资源摘要全部匹配。补录发布证据后再次提交推送；本轮未合入主线、部署后台、构建 IPA 或发布 Windows，真实 iPhone 验收待办。
 
 2026-11-29（PA-021 灵动岛发消息直达输入框，本对话）：当前窗口独立完成，不调用子代理或创建其他窗口。写集为 `apps/mobile/app/companion-capture.tsx`、`apps/mobile/components/thread-composer.tsx`、`apps/mobile/components/thread/thread-screen.tsx`、`apps/mobile/lib/{companion-capture-screen,thread-composer}.test.tsx`、`docs/frontend.md` 及六份 `docx/` 交付文档。保留同对话的云电脑缩放改动及此前发布记录；本项无 Swift 变更，不重打 IPA。离线回归、类型检查和真机待验边界见 `VALIDATION.md`；未提交、推送或发布。

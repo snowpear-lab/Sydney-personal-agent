@@ -45,12 +45,8 @@ export function ComputerUpdateProgress({ onCompleted }: { onCompleted: () => voi
         ? t`Recovery failed`
         : t`Update failed`
       : update.action === "recover"
-        ? update.mode === "team"
-          ? t`Recovering Team Computer`
-          : t`Recovering ${update.name}’s Computer`
-        : update.mode === "team"
-          ? t`Updating Team Computer`
-          : t`Updating ${update.name}’s Computer`;
+        ? t`Recovering computer`
+        : t`Updating computer`;
   const selected = updates.find((update) => update.id === openId);
   return (
     <>

@@ -537,7 +537,6 @@ vi.mock("./bot-avatar-edit", () => ({
   withAvatarColor: (_value: string, color: string) => color,
   withAvatarShape: (value: string) => value,
 }));
-vi.mock("../components/computer-mode-picker", () => ({ ComputerModePicker: () => null }));
 vi.mock("../components/native-action-button", () => ({
   NativeActionButton: ({
     label,

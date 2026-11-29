@@ -766,6 +766,8 @@ export const ES_MESSAGES: Record<string, string> = {
   "Getting ready": "Preparando",
   Reconnecting: "Reconectando",
   "Recovering Team Computer": "Recuperando Team Computer",
+  "Recovering computer": "Recuperando el ordenador",
+  "Updating computer": "Actualizando el ordenador",
   "Recovering {name}’s Computer": "Recuperando la computadora de {name}",
   "Recovery failed": "Falló la recuperación",
   "Recovery is unavailable until the previous operation has stopped.":

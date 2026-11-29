@@ -1,4 +1,4 @@
-import type { ComputerMode, ComputerReleaseReason } from "@rakazo/contracts";
+import type { ComputerReleaseReason } from "@rakazo/contracts";
 import type { ScreenPageState } from "@rakazo/core";
 import {
   createScreenReconnect,
@@ -30,7 +30,6 @@ import {
 import { WebView } from "react-native-webview";
 import { ComputerKeyboardBar } from "../components/computer-keyboard-bar";
 import { ComputerMaintenanceActions } from "../components/computer-maintenance-actions";
-import { ComputerModePicker } from "../components/computer-mode-picker";
 import { ComputerZoomBar, ComputerZoomGestureOverlay } from "../components/computer-zoom-controls";
 import { FeatureDisabledView } from "../components/feature-disabled-view";
 import { GlassIconButton } from "../components/glass-icon-button";
@@ -143,10 +142,8 @@ function ComputerScreen() {
   const [error, setError] = useState<string | null>(null);
   const [readyBotId, setReadyBotId] = useState<string | null>(null);
   const [bootingCount, setBootingCount] = useState(0);
-  const [switchingCount, setSwitchingCount] = useState(0);
   const booting = bootingCount > 0;
   const [bootFailed, setBootFailed] = useState(false);
-  const switching = switchingCount > 0;
   const [computerOpen, setComputerOpen] = useState(false);
   // The keyboard closes on the Release tap, not when the server answers.
   const [releasing, setReleasing] = useState(false);
@@ -370,7 +367,7 @@ function ComputerScreen() {
     for (const command of commands) webView.injectJavaScript(computerKeyboardScript(command));
   }
 
-  const label = computerLabel(computer?.mode, name);
+  const label = computerLabel();
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: label });
@@ -437,7 +434,6 @@ function ComputerScreen() {
     setReadyBotId(null);
     setBootingCount(0);
     setBootFailed(false);
-    setSwitchingCount(0);
     setComputerOpen(false);
     setZoom(INITIAL_COMPUTER_ZOOM);
     setPreviewZoom(INITIAL_COMPUTER_ZOOM);
@@ -518,7 +514,7 @@ function ComputerScreen() {
   }
 
   useEffect(() => {
-    if (!botId || readyBotId !== botId || switching || isSpaceSelectionPending()) return;
+    if (!botId || readyBotId !== botId || isSpaceSelectionPending()) return;
     if (computer?.state === "booting") return;
     if (takeover === "1" && requestedTakeover.current !== botId) {
       requestedTakeover.current = botId;
@@ -534,7 +530,7 @@ function ComputerScreen() {
       showProgress: computer?.state !== "running",
       force: true,
     }).catch(() => undefined);
-  }, [readyBotId, botId, computer?.state, switching, takeover]);
+  }, [readyBotId, botId, computer?.state, takeover]);
 
   const reloadScreen = useCallback(async () => {
     await refresh().catch(() => undefined);
@@ -573,7 +569,6 @@ function ComputerScreen() {
       setError(null);
       setBootingCount(0);
       setBootFailed(false);
-      setSwitchingCount(0);
       setReleasing(false);
       setNativeGeometry(null);
       setPointerMode("touch");
@@ -708,34 +703,6 @@ function ComputerScreen() {
     setComputerOpen(false);
   }
 
-  async function setComputerMode(mode: ComputerMode) {
-    if (!botId || !refreshController.isActive() || mode === computer?.mode) return;
-    const action = refreshController.beginAction();
-    setSwitchingCount((count) => count + 1);
-    setError(null);
-    try {
-      if (hasControl) {
-        await rpc("computer/release", {
-          botId,
-          reason: computer?.takeoverRequested ? "skipped" : undefined,
-        });
-      }
-      if (!action.isActive()) return;
-      await rpc("bots/setComputer", { botId, mode }, { timeoutMs: COMPUTER_LIFECYCLE_TIMEOUT_MS });
-      if (!action.isActive()) return;
-      setComputer(null);
-      setScreenUrl(null);
-      autoBooted.current = null;
-      await action.refresh();
-    } catch (err) {
-      if (!action.isActive()) return;
-      setError(errorText(err, t("Could not switch computer")));
-    } finally {
-      if (action.isActive()) setSwitchingCount((count) => count - 1);
-      action.finish();
-    }
-  }
-
   const keyboardBar = hasControl ? (
     <ComputerKeyboardBar
       pointer={{ mode: pointerMode, onChange: setPointerMode }}
@@ -764,7 +731,7 @@ function ComputerScreen() {
     screenReadError ??
     (unreachableScreen
       ? t("Could not load the desktop. This device cannot reach the screen URL.")
-      : previewPlaceholder(computer?.state, booting, name, computer?.mode));
+      : previewPlaceholder(computer?.state, booting));
   // Booting shows in the preview; the header and Back stay, and leaving lets the boot finish.
   const bootPending = booting || computer?.state === "booting";
   const canRetry = !bootPending && (bootFailed || computer?.state === "error");
@@ -796,7 +763,6 @@ function ComputerScreen() {
     },
     keyboardBar,
     booting,
-    switching,
     releasing,
     hasControl,
     open: computerOpen,
@@ -807,7 +773,6 @@ function ComputerScreen() {
     openComputer,
     closeComputer,
     releaseComputer,
-    setComputerMode,
     reloadScreen,
   };
   const isLight = isLightSurface(tokens?.background);
@@ -1041,7 +1006,7 @@ function ComputerScreen() {
             ...(stacked ? { alignSelf: "stretch" } : { flex: 1 }),
           }}
         >
-          {controlLabel(computer, name, botId)}
+          {controlLabel(computer, botId)}
         </Text>
         {hasControl ? (
           <ComputerReleaseActions
@@ -1065,13 +1030,6 @@ function ComputerScreen() {
           onChanged={refreshAfterMaintenance}
         />
       ) : null}
-      <ComputerModePicker
-        // Restacking the row above leaves the native picker at its old measured height; remount it.
-        key={stacked ? "stacked" : "row"}
-        value={computer?.mode}
-        disabled={switching || bootPending}
-        onChange={(mode) => void setComputerMode(mode)}
-      />
 
       <Modal
         visible={computerOpen}

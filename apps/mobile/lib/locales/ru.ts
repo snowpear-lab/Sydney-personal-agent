@@ -255,6 +255,8 @@ export const RU_MESSAGES: Record<string, string> = {
   "Project ID": "ID проекта",
   Reconnecting: "Повторное подключение",
   "Recovering Team Computer": "Восстановление компьютера команды",
+  "Recovering computer": "Восстановление компьютера",
+  "Updating computer": "Обновление компьютера",
   "Recovering {name}’s Computer": "Восстановление компьютера {name}",
   "Recovery failed": "Не удалось восстановить",
   "Recovery is unavailable until the previous operation has stopped.":

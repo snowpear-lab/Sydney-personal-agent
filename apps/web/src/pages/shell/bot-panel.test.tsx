@@ -308,7 +308,6 @@ it("shows the profile and the Advanced tab's controls", async () => {
   );
   expect([...new Set(controls)]).toEqual([
     "model",
-    "computer",
     "memoryScope",
     "voice",
     "readAloud",
@@ -807,7 +806,9 @@ describe("BotSettings cached data", () => {
     expect(descriptionField().value).toBe("Invoices");
     await clickSave();
     const patch = onSave.mock.lastCall?.[0];
-    expect(patch).toMatchObject({ description: "Invoices", computerMode: "dedicated" });
+    expect(patch).toMatchObject({ description: "Invoices" });
+    expect(patch).not.toHaveProperty("computerMode");
+    expect(container.textContent).not.toContain("Private");
     expect(patch).not.toHaveProperty("name");
   });
 });

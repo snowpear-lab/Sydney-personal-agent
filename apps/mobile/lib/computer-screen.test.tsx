@@ -41,12 +41,6 @@ const screenStage = vi.hoisted(() => ({
     | ((event: { nativeEvent: { layout: { width: number; height: number } } }) => void)
     | undefined,
 }));
-const picker = vi.hoisted(() => ({
-  mounts: 0,
-  props: undefined as
-    | { value?: string; disabled?: boolean; onChange: (mode: string) => void }
-    | undefined,
-}));
 
 vi.mock("./side-insets", () => ({ useSideInsets: () => ({}) }));
 vi.mock("./ui-mode-slots", () => ({
@@ -295,22 +289,6 @@ vi.mock("../components/computer-maintenance-actions", () => ({
   ComputerMaintenanceActions: () => null,
 }));
 
-vi.mock("../components/computer-mode-picker", () => {
-  return {
-    ComputerModePicker: (props: {
-      value?: string;
-      disabled?: boolean;
-      onChange: (mode: string) => void;
-    }) => {
-      picker.props = props;
-      useEffect(() => {
-        picker.mounts += 1;
-      }, []);
-      return null;
-    },
-  };
-});
-
 const apiBase = vi.hoisted(() => ({ current: "https://api.example.test" }));
 const spaceState = vi.hoisted(() => ({
   id: "space-1",
@@ -403,8 +381,6 @@ describe("computer screen", () => {
       headers: { "x-rakazo-space-id": space },
     }));
     textScale.fontScale = 1;
-    picker.mounts = 0;
-    picker.props = undefined;
     appState.listeners.clear();
     foreground.value = true;
     keyboardCommand.value = { type: "text", text: "hello" };
@@ -1471,22 +1447,13 @@ describe("computer screen", () => {
     expect(row?.lastElementChild?.textContent).toBe("Take control");
   });
 
-  it("remounts the mode picker when the status row restacks, without side effects", async () => {
+  it("keeps a single computer entry when the status row restacks", async () => {
     respond(botWorking);
-    const pendingSwitch = new Promise(() => undefined);
-    const status = rpc.getMockImplementation()!;
-    rpc.mockImplementation((method: string, ...rest: unknown[]) =>
-      method === "bots/setComputer" ? pendingSwitch : status(method, ...rest),
-    );
     const view = await render();
-    expect(picker.mounts).toBe(1);
-
-    await act(async () => picker.props?.onChange("dedicated"));
-    await settle();
-    expect(picker.props).toMatchObject({ value: "team", disabled: true });
+    expect(view.textContent).not.toContain("Private");
+    expect(view.textContent).not.toContain("Team Computer");
     const callsBefore = rpc.mock.calls.length;
 
-    // The native picker keeps a stale height when the row above restacks.
     textScale.fontScale = 1.353;
     act(() => {
       root?.render(<Computer />);
@@ -1494,10 +1461,8 @@ describe("computer screen", () => {
     await settle();
 
     expect(statusLabel(view).parentElement?.dataset.direction).toBe("column");
-    expect(picker.mounts).toBe(2);
-    expect(picker.props).toMatchObject({ value: "team", disabled: true });
     expect(rpc.mock.calls.length).toBe(callsBefore);
-    expect(calls("bots/setComputer")).toHaveLength(1);
+    expect(calls("bots/setComputer")).toHaveLength(0);
   });
 
   it("names the preview as a button", async () => {
@@ -1979,7 +1944,6 @@ describe("computer screen", () => {
       expect(previewButton(view).getAttribute("aria-label")).toBe("Booting live desktop…");
       expect(previewButton(view).getAttribute("aria-busy")).toBe("true");
       expect(takeControlButtons(view)[0]?.disabled).toBe(true);
-      expect(picker.props?.disabled).toBe(true);
 
       await finishBoot(idle);
 
@@ -1988,7 +1952,6 @@ describe("computer screen", () => {
       expect(view.querySelector("iframe")).not.toBeNull();
       expect(preview(view).disabled).toBe(false);
       expect(takeControlButtons(view)[0]?.disabled).toBe(false);
-      expect(picker.props?.disabled).toBe(false);
     });
 
     it("opens the full window once a tapped boot finishes", async () => {

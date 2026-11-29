@@ -39,12 +39,8 @@ export function ComputerUpdateProgress() {
         ? t("Recovery failed")
         : t("Update failed")
       : update.action === "recover"
-        ? update.mode === "team"
-          ? t("Recovering Team Computer")
-          : t("Recovering {name}’s Computer", { name: update.name })
-        : update.mode === "team"
-          ? t("Updating Team Computer")
-          : t("Updating {name}’s Computer", { name: update.name });
+        ? t("Recovering computer")
+        : t("Updating computer");
   const selected = updates.find((item) => item.id === openId);
   if (!authenticated) return null;
   return (

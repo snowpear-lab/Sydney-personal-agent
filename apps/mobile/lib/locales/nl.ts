@@ -806,6 +806,8 @@ export const NL_MESSAGES: Record<string, string> = {
   "Nothing is still running": "Er draait niets meer",
   Reconnecting: "Bezig met opnieuw verbinden",
   "Recovering Team Computer": "Teamcomputer herstellen",
+  "Recovering computer": "Computer herstellen",
+  "Updating computer": "Computer bijwerken",
   "Recovering {name}’s Computer": "De computer van {name} herstellen",
   "Recovery failed": "Herstel mislukt",
   "Recovery is unavailable until the previous operation has stopped.":

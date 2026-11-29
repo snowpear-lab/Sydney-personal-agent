@@ -134,7 +134,7 @@ export function ComputerPanel({
               size={44}
               status={bot.status}
             />
-            <span>{computerLabel(computer.mode, bot.name)}</span>
+            <span>{computerLabel()}</span>
           </div>
         ) : (
           <div
@@ -149,12 +149,7 @@ export function ComputerPanel({
                   onOpenComputerSettings={onOpenComputerSettings}
                 />
               ) : (
-                (computerBooting ??
-                computerPlaceholder(
-                  computer?.state,
-                  booting,
-                  computerLabel(computer?.mode, bot.name),
-                ))
+                (computerBooting ?? computerPlaceholder(computer?.state, booting, computerLabel()))
               ))}
           </div>
         )}

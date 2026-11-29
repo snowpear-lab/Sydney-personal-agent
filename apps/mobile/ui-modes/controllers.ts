@@ -1,4 +1,4 @@
-import type { ComputerMode, ComputerReleaseReason, SpaceBot, SpaceGroup } from "@rakazo/contracts";
+import type { ComputerReleaseReason, SpaceBot, SpaceGroup } from "@rakazo/contracts";
 import type { ReactNode } from "react";
 import type { MobileBot, MobileGroup, MobileMe, MobileMessage, MobileSnapshot } from "../lib/api";
 import type { ComputerStatus } from "../lib/computer";
@@ -63,7 +63,6 @@ export type ComputerUiModeController = {
   };
   keyboardBar: ReactNode;
   booting: boolean;
-  switching: boolean;
   releasing: boolean;
   hasControl: boolean;
   open: boolean;
@@ -74,6 +73,5 @@ export type ComputerUiModeController = {
   openComputer: (options: { takeControl: boolean }) => Promise<void>;
   closeComputer: () => void;
   releaseComputer: (reason?: ComputerReleaseReason) => Promise<void>;
-  setComputerMode: (mode: ComputerMode) => Promise<void>;
   reloadScreen: () => Promise<void>;
 };

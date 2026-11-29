@@ -24,6 +24,6 @@ export function computerPlaceholder(
   return t`Computer is stopped`;
 }
 
-export function computerLabel(mode: ComputerStatus["mode"] | undefined, botName: string) {
-  return mode === "dedicated" ? t`${botName}’s computer` : t`Team Computer`;
+export function computerLabel() {
+  return t`Computer`;
 }

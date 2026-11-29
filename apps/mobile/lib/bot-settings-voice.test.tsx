@@ -1698,26 +1698,20 @@ describe("bot settings device voice menu", () => {
     },
   );
 
-  it("saves read aloud and computer mode after expanding Advanced", async () => {
+  it("saves read aloud without offering or switching computer modes", async () => {
     mocks.rpc.mockResolvedValue(undefined);
     await render();
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[aria-label="Read replies aloud"]')!.click(),
     );
-    await act(async () =>
-      [...container.querySelectorAll("button")]
-        .find((button) => button.textContent === "Private")!
-        .click(),
-    );
+    expect(container.textContent).not.toContain("Private");
+    expect(container.textContent).not.toContain("Team");
     await act(async () =>
       [...container.querySelectorAll("button")]
         .find((button) => button.textContent === "Save")!
         .click(),
     );
-    expect(mocks.rpc).toHaveBeenCalledWith("bots/setComputer", {
-      botId: "bot-fixture",
-      mode: "dedicated",
-    });
+    expect(mocks.rpc.mock.calls.some(([method]) => method === "bots/setComputer")).toBe(false);
     expect(mocks.rpc).toHaveBeenCalledWith(
       "bots/update",
       expect.objectContaining({ botId: "bot-fixture", autoSpeak: true }),

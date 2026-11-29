@@ -251,11 +251,13 @@ describe("screen stream identity", () => {
 
 describe("computer copy", () => {
   it("matches the web pane while booting, asleep, or in control", () => {
-    expect(previewPlaceholder("stopped", false, "Chief")).toBe("Computer is stopped");
-    expect(previewPlaceholder("suspended", false, "Chief")).toBe(
+    expect(previewPlaceholder("stopped", false)).toBe("Computer is stopped");
+    expect(previewPlaceholder("suspended", false)).toBe(
       "Computer is asleep. Take control to wake it.",
     );
-    expect(previewPlaceholder("running", true, "Chief")).toBe("Booting live desktop…");
+    expect(previewPlaceholder("running", true)).toBe("Booting live desktop…");
+    expect(previewPlaceholder("running", false)).toBe("Computer");
+    expect(controlLabel(computer({ mode: "dedicated" }), "bot-1")).toBe("Computer");
     expect(
       controlLabel(
         computer({
@@ -264,7 +266,6 @@ describe("computer copy", () => {
           controlBotId: "bot-1",
           takeoverRequested: true,
         }),
-        "Chief",
         "bot-1",
       ),
     ).toBe("You have control");
@@ -275,10 +276,9 @@ describe("computer copy", () => {
           controlHolder: "user",
           controlBotId: "other-bot",
         }),
-        "Chief",
         "bot-1",
       ),
-    ).toBe("Team Computer");
+    ).toBe("Computer");
     expect(
       controlLabel(
         computer({
@@ -287,7 +287,6 @@ describe("computer copy", () => {
           controlBotId: null,
           screenAvailable: false,
         }),
-        "Chief",
       ),
     ).toBe("Asleep");
   });

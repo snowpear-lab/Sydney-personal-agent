@@ -810,6 +810,8 @@ export const DE_MESSAGES: Record<string, string> = {
   "Nothing is still running": "Nichts läuft mehr",
   Reconnecting: "Verbindung wird wiederhergestellt",
   "Recovering Team Computer": "Team-Computer wird wiederhergestellt",
+  "Recovering computer": "Computer wird wiederhergestellt",
+  "Updating computer": "Computer wird aktualisiert",
   "Recovering {name}’s Computer": "Computer von {name} wird wiederhergestellt",
   "Recovery failed": "Wiederherstellung fehlgeschlagen",
   "Recovery is unavailable until the previous operation has stopped.":

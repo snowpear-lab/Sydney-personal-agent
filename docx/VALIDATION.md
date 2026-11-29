@@ -1,5 +1,18 @@
 # 验证记录
 
+## 1.0.51 OTA 发布准备（PA-004／PA-021／REL-01，2026-11-29）
+
+- 已核对本地和远端集成分支 `80656715f` 一致，`main` 仍为 `0c26d0f2a`；上一轮 OTA Run `46228473646` 为成功，无进行中的发布。当前原有回归为 8 文件去重 357 项，两端类型检查通过。
+- 发布版本为 `1.0.51`，沿用 `sideload`／`sydney-ios-ip-1`。追加 `app-version.test.ts`、`client-update.test.ts`、`app-config.test.ts` 共 3 文件 56 项通过，结合原有回归共 11 文件去重 413 项；26 份 TS／TSX／JSON 的 Biome 无错误（既有 warning／info 各一），`git diff --check` 通过。源码提交、OTA 工作流与发布后资源核验待执行；未把准备状态记为发布成功。
+- 发布前尝试复验旧 `1.0.50` 线上资源时，启动包 CDN 请求超时（curl `28`），未完成本次旧版资源复验；旧版成功工作流与前序已完成的验证记录保留。后续以新 `1.0.51` 的线上核验结果作为本次交付依据。
+
+## 单台云电脑入口统一（PA-004／PA-021，2026-11-29）
+
+- 首轮使用已有 Node `24.15.0` 执行 `pnpm exec vitest run apps/mobile/lib/computer-screen.test.tsx apps/mobile/lib/computer.test.ts apps/mobile/lib/bot-settings-voice.test.tsx apps/mobile/lib/chat-model-picker.test.tsx apps/mobile/lib/i18n.test.ts apps/web/src/pages/shell/bot-panel.test.tsx apps/web/src/pages/shell/computer-panel.test.tsx apps/web/src/pages/shell/agent-import.test.tsx --maxWorkers=1`：8 文件 356 项中 355 项通过，1 项仍断言 Advanced 区保留电脑模式标题。
+- 更新该断言，补充旧 `dedicated` 绑定统一名称及电脑预览两模式参数化覆盖后，复验 `apps/web/src/pages/shell/{bot-panel,computer-panel}.test.tsx` 与 `apps/mobile/lib/computer.test.ts`，3 文件 106 项全部通过；结合首轮其余 5 文件结果，最终 8 文件去重 357 项通过。包含模式选择移除、Bot 保存不切换电脑、两端统一名称、原有画面／控制／模型设置与翻译完整性。
+- `fnm exec --using 24.15.0 -- pnpm.cmd --filter @rakazo/mobile check` 与 `--filter @rakazo/web check` 均通过。对 25 份改动 TS／TSX 执行 Biome，格式修正后 0 错误，保留既有 `computer.tsx` optional-chain warning 与页面测试字符串拼接 info 各一；`git diff --check` 通过。
+- 未执行全工作区构建、启动本机服务、安装依赖、操作数据库、提交、推送或发布；没有真实设备／浏览器视觉截图，手机及 Windows 安装包的实际布局与交互验收待办。线上 `1.0.50` 不含本轮修改。
+
 ## 1.0.50 OTA 交付验证（PA-021／PA-023／REL-01，2026-11-29）
 
 - 实现回归：本对话 8 文件 182 项通过，移动端类型检查通过；发布准备执行 `pnpm exec vitest run apps/mobile/lib/app-version.test.ts apps/mobile/lib/client-update.test.ts apps/mobile/lib/app-config.test.ts --maxWorkers=1`，追加 3 文件 56 项通过，去重总计 11 文件 238 项。8 份改动 TSX／JSON 的 Biome 无错误（既有 1 条 warning 与 1 条 info）；`git diff --check` 通过。

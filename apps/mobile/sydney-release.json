@@ -1,18 +1,18 @@
 {
-  "version": "1.0.50",
+  "version": "1.0.51",
   "releasedOn": "2026-11-29",
   "notes": {
     "zh-CN": [
-      "云电脑预览和操控窗口改为整体缩放，画面与操控区域随窗口一起调整。",
-      "灵动岛「发消息」直接打开对应伙伴的聊天输入框并弹出键盘，保留未发送的草稿。"
+      "云电脑统一显示，不再区分「团队／私有」或按伙伴名称命名电脑。",
+      "移除云电脑页和伙伴设置中的模式选择，保留现有电脑绑定、工作区与操控功能。"
     ],
     "zh-TW": [
-      "雲電腦預覽與操控視窗改為整體縮放，畫面與操控區域隨視窗一同調整。",
-      "靈動島「發訊息」直接開啟對應夥伴的聊天輸入框並顯示鍵盤，保留未傳送的草稿。"
+      "雲端電腦統一顯示，不再區分「團隊／私人」或依夥伴名稱命名電腦。",
+      "移除雲端電腦頁面與夥伴設定中的模式選擇，保留現有電腦綁定、工作區與操控功能。"
     ],
     "en": [
-      "Resize the entire Cloud Computer preview and control frame, keeping the screen and input area aligned.",
-      "Open the matching chat input directly from Dynamic Island's Message button, show the keyboard, and keep unsent drafts."
+      "Use one Computer label instead of Team, Private, or bot-specific computer names.",
+      "Remove computer mode selectors from the computer screen and bot settings while keeping existing computer bindings, workspaces, and controls."
     ]
   }
 }

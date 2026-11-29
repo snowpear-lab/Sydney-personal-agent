@@ -1,7 +1,6 @@
 import type {
   Bot,
   BotAvatarSet,
-  ComputerMode,
   PersonalityPreset,
   RpcInput,
   ThinkingLevel,
@@ -32,7 +31,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Alert, Image, Modal, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { BotAvatar } from "../components/bot-avatar";
 import { BotContextCards } from "../components/bot-context-cards";
-import { ComputerModePicker } from "../components/computer-mode-picker";
 import { GlassSurface } from "../components/glass-surface";
 import { glassHeaderOptions } from "../components/glass-title";
 import { GrowingTextInput } from "../components/growing-text-input";
@@ -60,11 +58,9 @@ import type { SavedBotAvatar } from "../lib/bot-avatar-library";
 import { loadBotAvatarLibrary, removeBotAvatar, saveBotAvatar } from "../lib/bot-avatar-library";
 import { deviceVoices, setVoiceForBot, voiceForBot, voiceLabel } from "../lib/bot-voices";
 import { chatModelPickerChoices } from "../lib/chat-model";
-import { COMPUTER_LIFECYCLE_TIMEOUT_MS } from "../lib/computer";
 import { BUILT_IN_BOT_AVATARS, bundledBotAvatar, pickBotAvatar } from "../lib/create-bot-avatar";
 import { DEFAULT_BOT_AVATAR_DATA_URI } from "../lib/default-bot-avatar";
 import { loadDeviceVoiceEnabled } from "../lib/device-voice";
-import { useFeatureAccess } from "../lib/feature-access";
 import { useI18n } from "../lib/i18n";
 import { afterChatNotifyChange } from "../lib/live-notifications";
 import { reportMobileError } from "../lib/monitoring";
@@ -210,7 +206,6 @@ function BotSettingsScreen({
         : rpc("bots/update", bot),
     [projectId, scope],
   );
-  const { computer: computerAllowed } = useFeatureAccess();
   const scrollRef = useRef<ScrollView>(null);
   const modelY = useRef(0);
   const [bot, setBot] = useState<Bot | null>(null);
@@ -243,7 +238,6 @@ function BotSettingsScreen({
         })
       : null;
   const [color, setColor] = useState<string>(DEFAULT_BOT_AVATAR_DATA_URI);
-  const [computerMode, setComputerMode] = useState<ComputerMode>("team");
   const [avatarSet, setAvatarSet] = useState<BotAvatarSet>("organic");
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [pickingAvatar, setPickingAvatar] = useState(false);
@@ -417,7 +411,6 @@ function BotSettingsScreen({
         setInstructions(next.instructions ?? "");
         setColor(next.color);
         setAvatarSet(resolveBotAvatarSet(next.avatarSet));
-        setComputerMode(next.computerMode);
         setModelKey(
           next.modelProvider && next.modelId
             ? modelOptionKey(next.modelProvider, next.modelId)
@@ -710,14 +703,6 @@ function BotSettingsScreen({
           : null;
       }
       if (autoSpeak !== bot.autoSpeak) input.autoSpeak = autoSpeak;
-      if (!projectId && computerMode !== bot.computerMode) {
-        await rpc(
-          "bots/setComputer",
-          { botId, mode: computerMode },
-          { timeoutMs: COMPUTER_LIFECYCLE_TIMEOUT_MS },
-        );
-        setBot((prev) => (prev ? { ...prev, computerMode } : prev));
-      }
       // Use key presence so clearing description to "" still persists.
       if (Object.keys(input).length > 1) {
         const updated = await updateBot(input);
@@ -747,7 +732,6 @@ function BotSettingsScreen({
       instructions !== (bot.instructions ?? "") ||
       color !== bot.color ||
       avatarSet !== resolveBotAvatarSet(bot.avatarSet) ||
-      computerMode !== bot.computerMode ||
       autoSpeak !== bot.autoSpeak ||
       (selectedModel?.provider ?? null) !== (bot.modelProvider ?? null) ||
       (selectedModel?.modelId ?? null) !== (bot.modelId ?? null) ||
@@ -1047,11 +1031,6 @@ function BotSettingsScreen({
               </Text>
             ) : null}
 
-            {!projectId && computerAllowed ? (
-              <SettingsGroup label={t("Computer")}>
-                <ComputerModePicker plain value={computerMode} onChange={setComputerMode} />
-              </SettingsGroup>
-            ) : null}
             <SettingsGroup label={t(projectId ? "Device voice" : "Voice")}>
               <View style={styles.row}>
                 <Text style={[styles.rowLabel, { color: tokens.foreground }]}>

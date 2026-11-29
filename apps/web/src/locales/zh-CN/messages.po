@@ -1559,7 +1559,13 @@ msgstr "已完成"
 #: src/pages/shell/bot-panel.tsx
 #: src/pages/shell/message-view.tsx
 msgid "Computer"
-msgstr "电脑"
+msgstr "云电脑"
+
+msgid "Recovering computer"
+msgstr "正在恢复云电脑"
+
+msgid "Updating computer"
+msgstr "正在更新云电脑"
 
 #: src/components/NativeComputerControl.tsx
 msgid "Computer control"

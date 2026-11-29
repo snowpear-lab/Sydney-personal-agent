@@ -794,6 +794,8 @@ export const JA_MESSAGES: Record<string, string> = {
   "Nothing is still running": "実行中のものはありません",
   Reconnecting: "再接続中",
   "Recovering Team Computer": "チームのコンピューターを復旧中",
+  "Recovering computer": "コンピューターを復旧中",
+  "Updating computer": "コンピューターを更新中",
   "Recovering {name}’s Computer": "{name}のコンピューターを復旧中",
   "Recovery failed": "復旧に失敗しました",
   "Recovery is unavailable until the previous operation has stopped.":

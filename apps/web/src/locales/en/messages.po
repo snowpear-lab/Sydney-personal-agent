@@ -1561,6 +1561,12 @@ msgstr "Completed"
 msgid "Computer"
 msgstr "Computer"
 
+msgid "Recovering computer"
+msgstr "Recovering computer"
+
+msgid "Updating computer"
+msgstr "Updating computer"
+
 #: src/components/NativeComputerControl.tsx
 msgid "Computer control"
 msgstr "Computer control"

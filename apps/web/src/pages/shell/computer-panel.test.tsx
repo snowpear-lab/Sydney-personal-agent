@@ -106,12 +106,14 @@ it.each([null, computer("stopped"), computer("suspended")])(
   },
 );
 
-it("shows a running computer without opening a live preview", async () => {
-  await render(computer("running"));
+it.each(["team", "dedicated"] as const)("shows %s bindings as one computer", async (mode) => {
+  await render({ ...computer("running"), mode });
   expect(container.querySelector('[data-state="idle"]')).toBeNull();
   expect(
     container.querySelector('[data-testid="computer-running-preview"]')?.textContent,
-  ).toContain("Team Computer");
+  ).toContain("Computer");
+  expect(container.textContent).not.toContain("Team Computer");
+  expect(container.textContent).not.toContain("’s computer");
   expect(container.querySelector("iframe")).toBeNull();
 });
 

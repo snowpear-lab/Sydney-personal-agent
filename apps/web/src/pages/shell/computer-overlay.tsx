@@ -115,7 +115,7 @@ export function ComputerOverlay({
               />
             ) : (
               <span className="truncate text-[15.5px] font-medium text-foreground" dir="auto">
-                {computerLabel(computer?.mode, bot.name)}
+                {computerLabel()}
               </span>
             )}
             {!recordingSkill && hasControl ? (
@@ -256,7 +256,7 @@ export function ComputerOverlay({
                     </Button>
                   </div>
                 ) : (
-                  computerLabel(computer?.mode, bot.name)
+                  computerLabel()
                 ))}
             </div>
           )}
